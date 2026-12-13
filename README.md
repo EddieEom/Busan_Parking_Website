@@ -1,13 +1,30 @@
-# 부산 공영주차장 · AI 코드 생성과 MCP 연결 실습
+<img width="100%" src="https://raw.githubusercontent.com/EddieEom/EddieEom/7623ac8a4d1613e55ea7992ad1c06f1e0c360a4d/assets/projects/parking.svg" alt="Busan Parking">
 
-**AI를 활용해 코드를 생성·수정하고, 공공데이터 API와 MCP 서버를 연결해 Cloudflare에 배포했습니다.**
+# 부산 공영주차장 검색
 
-JavaScript · 공공데이터 API · MCP · OpenRouter · Cloudflare Pages / Functions
+부산의 공영주차장을 지역과 이름으로 찾고, 빈자리 정보와 주소를 비교하는 웹앱입니다. 같은 주차 데이터를 MCP 도구와 AI 안내에도 연결했습니다.
 
 [배포 사이트](https://busan-parking-website.pages.dev/) · [MCP 연결 안내](docs/MCP_README.md)
 
+[사용 순서](#사용-순서) · [구현 포인트](#구현-포인트) · [실행 환경](#실행-방법) · [전체 프로젝트 ↗](https://github.com/EddieEom/EddieEom/blob/main/PORTFOLIO.md)
+
 <img src="https://raw.githubusercontent.com/EddieEom/EddieEom/main/assets/screenshots/parking-search.jpg" alt="배포된 주차장 웹의 검색·AI 안내 화면" width="100%"/>
 
+## 사용 순서
+
+**화명동에서 주차장 찾기**
+
+1. [배포 사이트](https://busan-parking-website.pages.dev/)에서 `화명`을 검색합니다. 필요하면 구·군과 실시간 정보 지원 여부로 범위를 좁힙니다.
+2. 빈자리순으로 정렬한 뒤 후보의 주소와 정보 갱신 상태를 함께 확인합니다.
+3. 지도 링크를 열어 위치를 확인합니다. 주차장 정보가 갱신되지 않은 경우에는 주소와 현재 빈자리 정보를 구분해 봅니다.
+
+## 구현 포인트
+
+**정보가 없으면 빈자리도 0개일까?**
+
+마지막 수신값이 오래되면 `currentParking`이 상태를 `stale`로 바꿉니다. 빈자리순 정렬에는 유효한 상태의 수치만 사용합니다. 정보가 오래된 주차장과 실제 만차인 주차장을 구분하기 위해서입니다.
+
+[관련 코드 · app.js](app.js)
 
 ## 이 프로젝트에서 시도한 것
 
@@ -41,7 +58,6 @@ PWA의 새 버전 반영을 사용자에게 맡기는 흐름을 줄이도록 수
 [공공데이터 처리](lib) · [MCP 도구](mcp-server/createServer.js) · [지도 링크](map-link.js) · [공통 카드](parking-card.js)
 
 <img src="https://raw.githubusercontent.com/EddieEom/EddieEom/main/assets/screenshots/parking-results.jpg" alt="화명 검색 결과와 주차장별 정보" width="100%"/>
-
 
 위 캡처는 2026-10-26 배포 화면입니다. 당시 파일 정리 후 자동 테스트 121개 통과를 확인했습니다. 실제 외부 서비스 연결은 환경변수와 API 상태에 따라 별도로 확인해야 합니다.
 
@@ -127,4 +143,3 @@ npm --prefix mcp-server run check:http -- http://localhost:8788/api/mcp
 PWA는 HTTPS 배포에서 설치를 확인합니다. 정적 파일을 변경하면 `service-worker.js`의 `CACHE_NAME`을 갱신하세요. 오프라인에서는 캐시된 화면만 열 수 있으며, 최신 주차정보와 AI 안내에는 인터넷 연결이 필요합니다.
 
 </details>
-
